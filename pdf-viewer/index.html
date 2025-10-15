@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PDF/Webpage Viewer - Research Hub (Brand Compliant)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        .device-frame {
+            width: 375px;
+            height: 812px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 40px;
+            padding: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .screen {
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            border-radius: 30px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Header */
+        .header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 88px;
+            background: linear-gradient(180deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 100%);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 44px 16px 16px 16px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-button {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .back-button:active {
+            background: rgba(255,255,255,0.25);
+        }
+
+        .header-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+            max-width: 200px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 12px;
+        }
+
+        .icon-button {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .icon-button:active {
+            background: rgba(255,255,255,0.25);
+        }
+
+        /* Content Area */
+        .content {
+            width: 100%;
+            height: 100%;
+            background: #F8F9FA;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pdf-preview {
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #343A40;
+            overflow-y: auto;
+        }
+
+        .pdf-preview h1 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #000;
+        }
+
+        .pdf-preview p {
+            margin-bottom: 12px;
+        }
+
+        /* Right Side Controls (Instagram-style) */
+        .side-controls {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            z-index: 50;
+        }
+
+        .control-button {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.2s;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .control-button:active {
+            transform: scale(0.92);
+        }
+
+        .control-button.active {
+            color: #42B574;
+        }
+
+        .control-button i {
+            transition: all 0.2s;
+        }
+
+        /* Bottom Meta Info (Instagram-style) */
+        .bottom-meta {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(0deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0) 100%);
+            padding: 60px 16px 32px 16px;
+            z-index: 100;
+        }
+
+        .author-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .author-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #42B574;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .author-details {
+            flex: 1;
+        }
+
+        .author-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+
+        .author-handle {
+            font-size: 12px;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .follow-button {
+            padding: 6px 16px;
+            border-radius: 8px;
+            background: #42B574;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .follow-button:active {
+            background: #369960;
+        }
+
+        .follow-button.following {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+
+        .paper-meta {
+            font-size: 12px;
+            color: rgba(255,255,255,0.75);
+            line-height: 1.5;
+        }
+
+        .paper-meta strong {
+            color: #fff;
+        }
+
+        /* Loading State */
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 16px;
+            z-index: 200;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255,255,255,0.2);
+            border-top-color: #42B574;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #fff;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .progress-bar {
+            width: 200px;
+            height: 4px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #42B574;
+            width: 65%;
+            transition: width 0.3s;
+        }
+
+        /* Toggle Controls */
+        .toggle-controls {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            background: rgba(0,0,0,0.9);
+            padding: 8px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .toggle-btn {
+            padding: 8px 16px;
+            border-radius: 12px;
+            background: transparent;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .toggle-btn.active {
+            background: #42B574;
+        }
+
+        /* Brand Guidelines Display */
+        .brand-info {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.9);
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #fff;
+            max-width: 250px;
+        }
+
+        .brand-info h3 {
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: #42B574;
+        }
+
+        .brand-info p {
+            margin: 4px 0;
+        }
+
+        .color-sample {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            vertical-align: middle;
+            margin-right: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Brand Guidelines Display -->
+    <div class="brand-info">
+        <h3>Brand Guidelines</h3>
+        <p><span class="color-sample" style="background: #42B574;"></span> Brand Green: #42B574</p>
+        <p><span class="color-sample" style="background: #007BFF;"></span> Primary: #007BFF</p>
+        <p>Icons: Feather & Material Community</p>
+        <p>Font: System (SF Pro / Roboto)</p>
+    </div>
+
+    <div class="device-frame">
+        <div class="screen">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-left">
+                    <div class="back-button">
+                        <i class="fas fa-chevron-left"></i>
+                    </div>
+                    <div class="header-title">Deep Learning in Medicine</div>
+                </div>
+                <div class="header-right">
+                    <div class="icon-button">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area (PDF/Webpage) -->
+            <div class="content">
+                <div class="pdf-preview">
+                    <h1>Deep Learning Applications in Medical Imaging</h1>
+                    <p><strong>Abstract:</strong> Deep learning has revolutionized medical imaging analysis, enabling automated detection and classification of diseases with unprecedented accuracy. This paper reviews recent advances in convolutional neural networks for radiology, pathology, and ophthalmology.</p>
+                    <p>Recent studies have demonstrated that deep learning models can match or exceed human expert performance in specific diagnostic tasks. For example, in diabetic retinopathy screening, models achieved 94% sensitivity and 98% specificity...</p>
+                    <p>The integration of attention mechanisms and transfer learning has further improved model performance while reducing training data requirements. Multi-modal fusion approaches combining imaging with clinical data show promise for personalized treatment planning...</p>
+                    <p style="color: #999; text-align: center; margin-top: 40px;">[PDF content continues...]</p>
+                </div>
+            </div>
+
+            <!-- Right Side Controls (Instagram-style) -->
+            <div class="side-controls">
+                <div class="control-button" id="likeBtn">
+                    <i class="far fa-heart"></i>
+                </div>
+                <div class="control-button active" id="saveBtn">
+                    <i class="fas fa-bookmark"></i>
+                </div>
+                <div class="control-button" id="shareBtn">
+                    <i class="fas fa-share-nodes"></i>
+                </div>
+            </div>
+
+            <!-- Bottom Meta Info (Instagram-style) -->
+            <div class="bottom-meta">
+                <div class="author-info">
+                    <div class="author-avatar">JD</div>
+                    <div class="author-details">
+                        <div class="author-name">Dr. Jane Doe</div>
+                        <div class="author-handle">@janedoe_research</div>
+                    </div>
+                    <button class="follow-button" id="followBtn">Follow</button>
+                </div>
+                <div class="paper-meta">
+                    <strong>Nature Medicine</strong> · 2024 · 15,234 reads<br>
+                    Stanford University · Medical AI Lab
+                </div>
+            </div>
+
+            <!-- Loading Overlay (toggle to show) -->
+            <div class="loading-overlay" id="loadingOverlay">
+                <div class="spinner"></div>
+                <div class="loading-text">Loading PDF...</div>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toggle Controls for Demo -->
+    <div class="toggle-controls">
+        <button class="toggle-btn active" onclick="showState('normal')">Normal</button>
+        <button class="toggle-btn" onclick="showState('loading')">Loading</button>
+        <button class="toggle-btn" onclick="showState('following')">Following</button>
+        <button class="toggle-btn" onclick="showState('liked')">Liked</button>
+    </div>
+
+    <script>
+        function showState(state) {
+            // Update button states
+            document.querySelectorAll('.toggle-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const followBtn = document.getElementById('followBtn');
+            const likeBtn = document.getElementById('likeBtn');
+            const saveBtn = document.getElementById('saveBtn');
+
+            // Reset
+            loadingOverlay.classList.remove('active');
+            followBtn.classList.remove('following');
+            followBtn.textContent = 'Follow';
+            likeBtn.classList.remove('active');
+            likeBtn.querySelector('i').className = 'far fa-heart';
+
+            // Apply state
+            if (state === 'loading') {
+                loadingOverlay.classList.add('active');
+            } else if (state === 'following') {
+                followBtn.classList.add('following');
+                followBtn.textContent = 'Following';
+            } else if (state === 'liked') {
+                likeBtn.classList.add('active');
+                likeBtn.querySelector('i').className = 'fas fa-heart';
+            }
+        }
+
+        // Interactive buttons
+        document.getElementById('likeBtn').addEventListener('click', function() {
+            this.classList.toggle('active');
+            const icon = this.querySelector('i');
+            icon.className = this.classList.contains('active') ? 'fas fa-heart' : 'far fa-heart';
+        });
+
+        document.getElementById('saveBtn').addEventListener('click', function() {
+            this.classList.toggle('active');
+        });
+
+        document.getElementById('shareBtn').addEventListener('click', function() {
+            alert('Share functionality');
+        });
+
+        document.getElementById('followBtn').addEventListener('click', function() {
+            this.classList.toggle('following');
+            this.textContent = this.classList.contains('following') ? 'Following' : 'Follow';
+        });
+    </script>
+</body>
+</html>
+

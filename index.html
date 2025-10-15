@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Research Hub - Component Previews</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #F8F9FA;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    h1 {
+      font-size: 36px;
+      font-weight: 600;
+      color: #000;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      font-size: 18px;
+      color: #343A40;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      background: #42B574;
+      color: white;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 16px;
+    }
+
+    .previews-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 24px;
+      margin-top: 40px;
+    }
+
+    .preview-card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: transform 0.2s, box-shadow 0.2s;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+
+    .preview-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    }
+
+    .preview-card h2 {
+      font-size: 20px;
+      font-weight: 600;
+      color: #000;
+      margin-bottom: 8px;
+    }
+
+    .preview-card .issue {
+      font-size: 12px;
+      color: #42B574;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .preview-card .description {
+      font-size: 14px;
+      color: #343A40;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .preview-card .features {
+      list-style: none;
+      margin-bottom: 16px;
+    }
+
+    .preview-card .features li {
+      font-size: 13px;
+      color: #343A40;
+      padding-left: 20px;
+      position: relative;
+      margin-bottom: 6px;
+    }
+
+    .preview-card .features li:before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: #42B574;
+      font-weight: 600;
+    }
+
+    .preview-card .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 16px;
+      border-top: 1px solid #F8F9FA;
+    }
+
+    .preview-card .date {
+      font-size: 12px;
+      color: #999;
+    }
+
+    .preview-card .status {
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .status.ready {
+      background: #E8F5E9;
+      color: #2E7D32;
+    }
+
+    .status.wip {
+      background: #FFF3E0;
+      color: #E65100;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 60px;
+      padding-top: 40px;
+      border-top: 1px solid #E0E0E0;
+      color: #999;
+      font-size: 14px;
+    }
+
+    footer a {
+      color: #42B574;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Research Hub Component Previews</h1>
+      <p class="subtitle">Interactive mockups for design review and stakeholder feedback</p>
+      <span class="brand-badge">Brand Green: #42B574</span>
+    </header>
+
+    <div class="previews-grid">
+      <!-- PDF Viewer Component -->
+      <a href="pdf-viewer/" class="preview-card">
+        <h2>PDF/Webpage Detail Page</h2>
+        <div class="issue">Issue #555</div>
+        <p class="description">
+          Instagram-style detail view for PDFs and webpages with interactive controls and author information.
+        </p>
+        <ul class="features">
+          <li>Fixed header with navigation</li>
+          <li>Scrollable content area</li>
+          <li>Side controls (like, save, share)</li>
+          <li>Bottom meta with author info</li>
+          <li>Brand green avatars</li>
+        </ul>
+        <div class="meta">
+          <span class="date">October 15, 2024</span>
+          <span class="status ready">Ready for Review</span>
+        </div>
+      </a>
+
+      <!-- Add more preview cards here as new components are created -->
+    </div>
+
+    <footer>
+      <p>
+        <strong>Research Hub</strong> by <a href="https://github.com/youtoo-inc" target="_blank">Youtoo Inc</a>
+      </p>
+      <p style="margin-top: 8px;">
+        Component previews are version-controlled and deployed via GitHub Pages
+      </p>
+    </footer>
+  </div>
+</body>
+</html>
+
