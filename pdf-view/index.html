@@ -1,441 +1,429 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PDF View - Research Hub</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF View - Research Hub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      background: #000;
-      color: #fff;
-      overflow: hidden;
-      /* Simulate landscape orientation */
-      width: 100vw;
-      height: 100vh;
-    }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #2C2C2C;
+            color: #333;
+            overflow: hidden;
+        }
 
-    .container {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-    }
+        /* Main container - landscape optimized */
+        .pdf-container {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
 
-    /* Header */
-    .header {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 60px;
-      background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      z-index: 100;
-      transition: opacity 0.3s;
-    }
+        /* PDF viewer area - takes most space */
+        .pdf-viewer {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #3C3C3C;
+            position: relative;
+        }
 
-    .header.hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
+        /* Top header - minimal */
+        .pdf-header {
+            background: rgba(44, 44, 44, 0.95);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
 
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex: 1;
-      min-width: 0;
-    }
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
 
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
 
-    .icon-button {
-      width: 36px;
-      height: 36px;
-      border-radius: 18px;
-      background: rgba(255,255,255,0.15);
-      border: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      font-size: 18px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
+        .pdf-title {
+            flex: 1;
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
 
-    .icon-button:hover {
-      background: rgba(255,255,255,0.25);
-    }
+        /* PDF content area */
+        .pdf-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: auto;
+        }
 
-    .header-title {
-      font-size: 16px;
-      font-weight: 600;
-      color: #fff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+        .pdf-page {
+            background: white;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            max-width: 100%;
+            max-height: 100%;
+            padding: 60px 80px;
+            overflow-y: auto;
+        }
 
-    /* PDF Content Area */
-    .pdf-container {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #2a2a2a;
-      position: relative;
-    }
+        .pdf-page h1 {
+            font-size: 20px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 24px;
+            line-height: 1.4;
+        }
 
-    .pdf-page {
-      background: #fff;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-      max-width: 90%;
-      max-height: 90%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #000;
-      padding: 40px;
-      font-size: 14px;
-      line-height: 1.6;
-    }
+        .pdf-page .authors {
+            text-align: center;
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: #333;
+        }
 
-    .pdf-content {
-      max-width: 800px;
-    }
+        .pdf-page .corresponding {
+            text-align: center;
+            font-size: 12px;
+            margin-bottom: 24px;
+            color: #666;
+        }
 
-    .pdf-content h1 {
-      font-size: 24px;
-      margin-bottom: 16px;
-      font-weight: 600;
-    }
+        .pdf-page h2 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 24px;
+            margin-bottom: 12px;
+        }
 
-    .pdf-content .authors {
-      font-size: 14px;
-      color: #666;
-      margin-bottom: 24px;
-    }
+        .pdf-page p {
+            font-size: 12px;
+            line-height: 1.6;
+            text-align: justify;
+            margin-bottom: 12px;
+            color: #333;
+        }
 
-    .pdf-content .abstract {
-      margin-bottom: 20px;
-    }
+        .pdf-page .keywords {
+            font-size: 12px;
+            margin-top: 16px;
+        }
 
-    .pdf-content .abstract-title {
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
+        .pdf-page .keywords strong {
+            font-weight: 600;
+        }
 
-    .pdf-content p {
-      margin-bottom: 12px;
-    }
+        /* Right sidebar - controls and meta */
+        .right-sidebar {
+            width: 320px;
+            background: #2C2C2C;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+        }
 
-    /* Bottom Toolbar */
-    .toolbar {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 70px;
-      background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      z-index: 100;
-      transition: opacity 0.3s;
-    }
+        /* Controls section */
+        .controls-section {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
 
-    .toolbar.hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
+        .control-group {
+            margin-bottom: 20px;
+        }
 
-    .toolbar-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
 
-    .toolbar-center {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+        .control-label {
+            color: #999;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            display: block;
+        }
 
-    .toolbar-right {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
+        .zoom-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
 
-    .zoom-button {
-      width: 40px;
-      height: 40px;
-      border-radius: 20px;
-      background: rgba(255,255,255,0.15);
-      border: none;
-      color: #fff;
-      font-size: 20px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+        .control-btn {
+            background: #3C3C3C;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
 
-    .zoom-button:hover {
-      background: rgba(255,255,255,0.25);
-    }
+        .control-btn:hover {
+            background: #4C4C4C;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
 
-    .page-info {
-      font-size: 14px;
-      color: #fff;
-      padding: 8px 16px;
-      background: rgba(255,255,255,0.1);
-      border-radius: 20px;
-    }
+        .zoom-level {
+            color: white;
+            font-size: 14px;
+            min-width: 50px;
+            text-align: center;
+        }
 
-    .action-button {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 8px;
-      transition: background 0.2s;
-    }
+        .page-nav {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
 
-    .action-button:hover {
-      background: rgba(255,255,255,0.1);
-    }
+        .page-info {
+            color: white;
+            font-size: 14px;
+            flex: 1;
+            text-align: center;
+        }
 
-    .action-icon {
-      font-size: 24px;
-      color: #fff;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
-    }
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
 
-    .action-icon.active {
-      color: #42B574;
-    }
+        .action-btn {
+            background: #3C3C3C;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
 
-    .action-label {
-      font-size: 11px;
-      color: rgba(255,255,255,0.8);
-    }
+        .action-btn:hover {
+            background: #4C4C4C;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
 
-    .author-quick {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      background: rgba(255,255,255,0.1);
-      border-radius: 20px;
-      cursor: pointer;
-    }
+        .action-btn.primary {
+            background: #42B574;
+            border-color: #42B574;
+        }
 
-    .author-quick:hover {
-      background: rgba(255,255,255,0.2);
-    }
+        .action-btn.primary:hover {
+            background: #38A065;
+        }
 
-    .author-avatar {
-      width: 28px;
-      height: 28px;
-      border-radius: 14px;
-      background: #42B574;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 600;
-      color: #fff;
-    }
+        /* Meta info section at bottom */
+        .meta-section {
+            margin-top: auto;
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
 
-    .author-name {
-      font-size: 13px;
-      color: #fff;
-    }
+        .meta-item {
+            margin-bottom: 16px;
+        }
 
-    /* Toggle hint */
-    .tap-hint {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      background: rgba(0,0,0,0.8);
-      color: #fff;
-      padding: 12px 24px;
-      border-radius: 8px;
-      font-size: 14px;
-      opacity: 0;
-      animation: fadeInOut 3s ease-in-out;
-      pointer-events: none;
-    }
+        .meta-item:last-child {
+            margin-bottom: 0;
+        }
 
-    @keyframes fadeInOut {
-      0%, 100% { opacity: 0; }
-      10%, 90% { opacity: 1; }
-    }
-  </style>
+        .meta-label {
+            color: #999;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .meta-value {
+            color: white;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .author-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .author-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #42B574;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .author-details {
+            flex: 1;
+        }
+
+        .author-name {
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .author-affiliation {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .tag {
+            background: rgba(66, 181, 116, 0.2);
+            color: #42B574;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            border: 1px solid rgba(66, 181, 116, 0.3);
+        }
+    </style>
 </head>
 <body>
-  <div class="container">
-    <!-- Header -->
-    <div class="header" id="header">
-      <div class="header-left">
-        <button class="icon-button" onclick="console.log('Back')">←</button>
-        <div class="header-title">The Impact of Machine Learning on Climate Change Prediction</div>
-      </div>
-      <div class="header-right">
-        <button class="icon-button" onclick="console.log('More options')">⋮</button>
-        <button class="icon-button" onclick="console.log('Share')">↗</button>
-      </div>
+    <div class="pdf-container">
+        <!-- PDF Viewer Area -->
+        <div class="pdf-viewer">
+            <!-- Minimal header -->
+            <div class="pdf-header">
+                <button class="back-btn">←</button>
+                <div class="pdf-title">Machine Learning and Seismic Attributes for Petroleum Prospect Generation and Evaluation</div>
+            </div>
+
+            <!-- PDF content -->
+            <div class="pdf-content">
+                <div class="pdf-page">
+                    <h1>Machine Learning and Seismic Attributes for Petroleum Prospect Generation and Evaluation: An Example from Offshore Australia</h1>
+                    
+                    <div class="authors">Mohammed Farfour, Rachid Hedjam, Douglas Foster, Said Gaci</div>
+                    <div class="corresponding"><strong>Corresponding author:</strong> Mohammed Farfour, mfarfour@squ.edu.om</div>
+                    
+                    <h2>Abstract</h2>
+                    <p>The presence of hydrocarbons in subsurface rock can manifest in seismic data as abnormal anomalies of amplitudes frequencies, or vertical noise resembling chimneys that crosscut overlying reflections. Seismic attributes play pivotal role in detecting such anomalies. The growing number of seismic and elastic attributes poses a challenge, making the full benefit from each attribute very difficult, if not impossible. Various approaches are routinely employed to select the best attributes for specific purposes. Machine learning (ML) algorithms have demonstrated good capabilities in combining appropriate attributes to address reservoir characterization problems. This study aims to use and combine seismic and elastic attributes to detect hydrocarbon-saturated reservoirs, source rock, and seal rocks in the Poseidon field, Offshore Australia. A large number of attributes are extracted from seismic data and from impedance data. Artificial Neural Networks (ANN) are implemented to combine the extracted attributes and convert them into Resistivity volume, and Gamma Ray volume from which Shale probability volume, Sand volume probability volume, Effective Porosity volume, and Gas Chimney Probability Cubes. The cubes are deployed for a detailed analysis of the petroleum system in the area. The produced Shale volume and Resistivity cube helped delineate the seal rock and source rock in the area. Next, the reservoir intervals were identified using Porosity, Shale, and Resistivity volumes. A pre-trained Convolutional Neural Network (CNN) is trained using another carefully selected attribute set to detect subtle faults that hydrocarbons might migrated through from source rock to trap. The integration of all the extracted cubes contributed to find new prospects in the area and assess their geological probability of success. The proposed approach stands out for its multi-physical attribute integration, Machine Learning and Human expertise incorporation, possible applicability to other fields.</p>
+                    
+                    <p class="keywords"><strong>Key words:</strong> Seismic amplitude, seismic attribute, ANN, CNN, fluid, prospect generation, probability of success, risk analysis, Poseidon field</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar - Controls and Meta -->
+        <div class="right-sidebar">
+            <!-- Controls -->
+            <div class="controls-section">
+                <div class="control-group">
+                    <label class="control-label">Zoom</label>
+                    <div class="zoom-controls">
+                        <button class="control-btn">−</button>
+                        <span class="zoom-level">100%</span>
+                        <button class="control-btn">+</button>
+                        <button class="control-btn">Fit</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">Page Navigation</label>
+                    <div class="page-nav">
+                        <button class="control-btn">←</button>
+                        <span class="page-info">1 / 20</span>
+                        <button class="control-btn">→</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">Actions</label>
+                    <div class="action-buttons">
+                        <button class="action-btn">↗ Open External</button>
+                        <button class="action-btn">⋮ More Options</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Meta Info at Bottom -->
+            <div class="meta-section">
+                <div class="meta-item">
+                    <div class="meta-label">Author</div>
+                    <div class="author-info">
+                        <div class="author-avatar">MF</div>
+                        <div class="author-details">
+                            <div class="author-name">Mohammed Farfour</div>
+                            <div class="author-affiliation">Sultan Qaboos University</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="meta-item">
+                    <div class="meta-label">Source</div>
+                    <div class="meta-value">arXiv:2410.21960 [physics.geo-ph]</div>
+                </div>
+
+                <div class="meta-item">
+                    <div class="meta-label">Published</div>
+                    <div class="meta-value">October 29, 2024</div>
+                </div>
+
+                <div class="meta-item">
+                    <div class="meta-label">Topics</div>
+                    <div class="tags">
+                        <span class="tag">Machine Learning</span>
+                        <span class="tag">Geophysics</span>
+                        <span class="tag">Seismic Analysis</span>
+                    </div>
+                </div>
+
+                <div class="meta-item" style="margin-top: 20px;">
+                    <div class="action-buttons">
+                        <button class="action-btn primary">♡ Like</button>
+                        <button class="action-btn">☆ Save</button>
+                        <button class="action-btn">💬 Discuss</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-
-    <!-- PDF Content -->
-    <div class="pdf-container" onclick="toggleControls()">
-      <div class="pdf-page">
-        <div class="pdf-content">
-          <h1>The Impact of Machine Learning on Climate Change Prediction</h1>
-          <div class="authors">
-            Jane Doe¹, John Smith², Maria Garcia³
-            <br>
-            ¹Stanford University, ²MIT, ³UC Berkeley
-          </div>
-          
-          <div class="abstract">
-            <div class="abstract-title">Abstract</div>
-            <p>
-              Climate change represents one of the most pressing challenges of our time. Traditional
-              prediction models have shown limitations in capturing the complex, non-linear relationships
-              within climate systems. This study introduces a novel ensemble learning approach that
-              combines multiple machine learning algorithms to enhance prediction accuracy.
-            </p>
-            <p>
-              Our research demonstrates that deep learning models, particularly recurrent neural networks
-              and transformer architectures, can significantly improve long-term climate forecasting
-              compared to conventional statistical methods. We present experimental results across
-              multiple climate datasets and discuss the implications for policy-making and environmental
-              planning.
-            </p>
-          </div>
-
-          <p style="font-weight: 600; margin-top: 20px;">1. Introduction</p>
-          <p>
-            The increasing availability of climate data, coupled with advances in computational power,
-            has opened new possibilities for applying machine learning techniques to climate science.
-            Our research builds upon previous work in this field while introducing several key innovations...
-          </p>
-        </div>
-      </div>
-      
-      <div class="tap-hint">Tap to show/hide controls</div>
-    </div>
-
-    <!-- Bottom Toolbar -->
-    <div class="toolbar" id="toolbar">
-      <div class="toolbar-left">
-        <button class="zoom-button" onclick="console.log('Zoom out')">−</button>
-        <button class="zoom-button" onclick="console.log('Zoom in')">+</button>
-        <button class="zoom-button" onclick="console.log('Fit to width')" style="width: auto; padding: 0 16px; font-size: 13px;">Fit</button>
-      </div>
-      
-      <div class="toolbar-center">
-        <div class="page-info">Page 1 / 24</div>
-      </div>
-      
-      <div class="toolbar-right">
-        <div class="action-button" onclick="toggleLike()">
-          <div class="action-icon" id="likeIcon">♡</div>
-          <div class="action-label">Like</div>
-        </div>
-        
-        <div class="action-button" onclick="toggleSave()">
-          <div class="action-icon" id="saveIcon">☆</div>
-          <div class="action-label">Save</div>
-        </div>
-        
-        <div class="author-quick" onclick="console.log('View author')">
-          <div class="author-avatar">JD</div>
-          <div class="author-name">Jane Doe</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    let controlsVisible = true;
-    let liked = false;
-    let saved = false;
-
-    function toggleControls() {
-      controlsVisible = !controlsVisible;
-      const header = document.getElementById('header');
-      const toolbar = document.getElementById('toolbar');
-      
-      if (controlsVisible) {
-        header.classList.remove('hidden');
-        toolbar.classList.remove('hidden');
-      } else {
-        header.classList.add('hidden');
-        toolbar.classList.add('hidden');
-      }
-    }
-
-    function toggleLike() {
-      liked = !liked;
-      const icon = document.getElementById('likeIcon');
-      icon.textContent = liked ? '♥' : '♡';
-      icon.classList.toggle('active', liked);
-      console.log('Like toggled:', liked);
-    }
-
-    function toggleSave() {
-      saved = !saved;
-      const icon = document.getElementById('saveIcon');
-      icon.textContent = saved ? '★' : '☆';
-      icon.classList.toggle('active', saved);
-      console.log('Save toggled:', saved);
-    }
-
-    // Auto-hide controls after 3 seconds
-    let hideTimeout;
-    function resetHideTimer() {
-      clearTimeout(hideTimeout);
-      if (controlsVisible) {
-        hideTimeout = setTimeout(() => {
-          toggleControls();
-        }, 3000);
-      }
-    }
-
-    // Show controls on any interaction
-    document.addEventListener('mousemove', () => {
-      if (!controlsVisible) {
-        toggleControls();
-      }
-      resetHideTimer();
-    });
-
-    // Initial timer
-    resetHideTimer();
-  </script>
 </body>
 </html>
 
