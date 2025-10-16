@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF View - Research Hub</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #000;
+      color: #fff;
+      overflow: hidden;
+      /* Simulate landscape orientation */
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 100;
+      transition: opacity 0.3s;
+    }
+
+    .header.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .icon-button {
+      width: 36px;
+      height: 36px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.15);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .icon-button:hover {
+      background: rgba(255,255,255,0.25);
+    }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* PDF Content Area */
+    .pdf-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #2a2a2a;
+      position: relative;
+    }
+
+    .pdf-page {
+      background: #fff;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+      max-width: 90%;
+      max-height: 90%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #000;
+      padding: 40px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .pdf-content {
+      max-width: 800px;
+    }
+
+    .pdf-content h1 {
+      font-size: 24px;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    .pdf-content .authors {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 24px;
+    }
+
+    .pdf-content .abstract {
+      margin-bottom: 20px;
+    }
+
+    .pdf-content .abstract-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .pdf-content p {
+      margin-bottom: 12px;
+    }
+
+    /* Bottom Toolbar */
+    .toolbar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 70px;
+      background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 100;
+      transition: opacity 0.3s;
+    }
+
+    .toolbar.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toolbar-center {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .zoom-button {
+      width: 40px;
+      height: 40px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.15);
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zoom-button:hover {
+      background: rgba(255,255,255,0.25);
+    }
+
+    .page-info {
+      font-size: 14px;
+      color: #fff;
+      padding: 8px 16px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 20px;
+    }
+
+    .action-button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+
+    .action-button:hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    .action-icon {
+      font-size: 24px;
+      color: #fff;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    }
+
+    .action-icon.active {
+      color: #42B574;
+    }
+
+    .action-label {
+      font-size: 11px;
+      color: rgba(255,255,255,0.8);
+    }
+
+    .author-quick {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    .author-quick:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    .author-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 14px;
+      background: #42B574;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .author-name {
+      font-size: 13px;
+      color: #fff;
+    }
+
+    /* Toggle hint */
+    .tap-hint {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0,0,0,0.8);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      opacity: 0;
+      animation: fadeInOut 3s ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes fadeInOut {
+      0%, 100% { opacity: 0; }
+      10%, 90% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header" id="header">
+      <div class="header-left">
+        <button class="icon-button" onclick="console.log('Back')">←</button>
+        <div class="header-title">The Impact of Machine Learning on Climate Change Prediction</div>
+      </div>
+      <div class="header-right">
+        <button class="icon-button" onclick="console.log('More options')">⋮</button>
+        <button class="icon-button" onclick="console.log('Share')">↗</button>
+      </div>
+    </div>
+
+    <!-- PDF Content -->
+    <div class="pdf-container" onclick="toggleControls()">
+      <div class="pdf-page">
+        <div class="pdf-content">
+          <h1>The Impact of Machine Learning on Climate Change Prediction</h1>
+          <div class="authors">
+            Jane Doe¹, John Smith², Maria Garcia³
+            <br>
+            ¹Stanford University, ²MIT, ³UC Berkeley
+          </div>
+          
+          <div class="abstract">
+            <div class="abstract-title">Abstract</div>
+            <p>
+              Climate change represents one of the most pressing challenges of our time. Traditional
+              prediction models have shown limitations in capturing the complex, non-linear relationships
+              within climate systems. This study introduces a novel ensemble learning approach that
+              combines multiple machine learning algorithms to enhance prediction accuracy.
+            </p>
+            <p>
+              Our research demonstrates that deep learning models, particularly recurrent neural networks
+              and transformer architectures, can significantly improve long-term climate forecasting
+              compared to conventional statistical methods. We present experimental results across
+              multiple climate datasets and discuss the implications for policy-making and environmental
+              planning.
+            </p>
+          </div>
+
+          <p style="font-weight: 600; margin-top: 20px;">1. Introduction</p>
+          <p>
+            The increasing availability of climate data, coupled with advances in computational power,
+            has opened new possibilities for applying machine learning techniques to climate science.
+            Our research builds upon previous work in this field while introducing several key innovations...
+          </p>
+        </div>
+      </div>
+      
+      <div class="tap-hint">Tap to show/hide controls</div>
+    </div>
+
+    <!-- Bottom Toolbar -->
+    <div class="toolbar" id="toolbar">
+      <div class="toolbar-left">
+        <button class="zoom-button" onclick="console.log('Zoom out')">−</button>
+        <button class="zoom-button" onclick="console.log('Zoom in')">+</button>
+        <button class="zoom-button" onclick="console.log('Fit to width')" style="width: auto; padding: 0 16px; font-size: 13px;">Fit</button>
+      </div>
+      
+      <div class="toolbar-center">
+        <div class="page-info">Page 1 / 24</div>
+      </div>
+      
+      <div class="toolbar-right">
+        <div class="action-button" onclick="toggleLike()">
+          <div class="action-icon" id="likeIcon">♡</div>
+          <div class="action-label">Like</div>
+        </div>
+        
+        <div class="action-button" onclick="toggleSave()">
+          <div class="action-icon" id="saveIcon">☆</div>
+          <div class="action-label">Save</div>
+        </div>
+        
+        <div class="author-quick" onclick="console.log('View author')">
+          <div class="author-avatar">JD</div>
+          <div class="author-name">Jane Doe</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let controlsVisible = true;
+    let liked = false;
+    let saved = false;
+
+    function toggleControls() {
+      controlsVisible = !controlsVisible;
+      const header = document.getElementById('header');
+      const toolbar = document.getElementById('toolbar');
+      
+      if (controlsVisible) {
+        header.classList.remove('hidden');
+        toolbar.classList.remove('hidden');
+      } else {
+        header.classList.add('hidden');
+        toolbar.classList.add('hidden');
+      }
+    }
+
+    function toggleLike() {
+      liked = !liked;
+      const icon = document.getElementById('likeIcon');
+      icon.textContent = liked ? '♥' : '♡';
+      icon.classList.toggle('active', liked);
+      console.log('Like toggled:', liked);
+    }
+
+    function toggleSave() {
+      saved = !saved;
+      const icon = document.getElementById('saveIcon');
+      icon.textContent = saved ? '★' : '☆';
+      icon.classList.toggle('active', saved);
+      console.log('Save toggled:', saved);
+    }
+
+    // Auto-hide controls after 3 seconds
+    let hideTimeout;
+    function resetHideTimer() {
+      clearTimeout(hideTimeout);
+      if (controlsVisible) {
+        hideTimeout = setTimeout(() => {
+          toggleControls();
+        }, 3000);
+      }
+    }
+
+    // Show controls on any interaction
+    document.addEventListener('mousemove', () => {
+      if (!controlsVisible) {
+        toggleControls();
+      }
+      resetHideTimer();
+    });
+
+    // Initial timer
+    resetHideTimer();
+  </script>
+</body>
+</html>
+
